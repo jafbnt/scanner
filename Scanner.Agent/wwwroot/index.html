@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scanner</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+      color: #1c1b19;
+      background: #f3f0ea;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
+    h1 { font-size: 28px; font-weight: 650; margin: 0 0 4px; }
+    .lede { margin: 0 0 20px; color: #5c574e; }
+    section {
+      background: #fff;
+      border: 1px solid #e4dfd6;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5c574e; }
+    label.check { flex-direction: row; align-items: center; gap: 8px; padding-bottom: 8px; }
+    select, input[type="url"], input[type="text"], input[type="number"] {
+      font: inherit; color: inherit;
+      border: 1px solid #d5cfc4; border-radius: 8px;
+      padding: 8px 10px; background: #fff; min-width: 0;
+    }
+    select { min-width: 260px; }
+    button {
+      font: inherit; border: 0; border-radius: 8px;
+      padding: 9px 14px; background: #1f3a34; color: #fff; cursor: pointer;
+    }
+    button.ghost { background: #efeae2; color: #1c1b19; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    #status { min-height: 1.2em; margin: 10px 0 0; color: #5c574e; }
+    #status.error { color: #8c2f2f; }
+    .pages { display: flex; flex-wrap: wrap; gap: 12px; }
+    .pages figure { margin: 0; width: 160px; }
+    .pages img {
+      width: 160px; height: 210px; object-fit: contain;
+      background: #f7f5f1; border: 1px solid #e4dfd6; border-radius: 8px;
+    }
+    .pages figcaption { font-size: 12px; color: #5c574e; margin-top: 4px; }
+    .warn { margin: 8px 0 0; padding-left: 18px; color: #7a5b20; }
+    #upload { flex: 1; min-width: 240px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Scanner</h1>
+    <p class="lede">O navegador pede a folha para o programa desta máquina. WIA, TWAIN e scanners de rede. O PDF sai daqui para a sua API.</p>
+
+    <section>
+      <div class="row">
+        <label>Scanner
+          <select id="device"></select>
+        </label>
+        <label>DPI
+          <select id="dpi">
+            <option>150</option>
+            <option selected>200</option>
+            <option>300</option>
+            <option>600</option>
+          </select>
+        </label>
+        <label>Origem
+          <select id="source">
+            <option value="auto">Automática</option>
+            <option value="flatbed">Mesa</option>
+            <option value="feeder">Alimentador</option>
+            <option value="duplex">Frente e verso</option>
+          </select>
+        </label>
+        <label class="check"><input id="native" type="checkbox" checked> Janela do driver</label>
+        <button id="scan" type="button">Digitalizar</button>
+        <button id="reload" class="ghost" type="button">Atualizar lista</button>
+        <button id="stop" class="ghost" type="button" disabled>Parar</button>
+      </div>
+      <p id="status" aria-live="polite">Procurando o agente…</p>
+      <ul id="warnings" class="warn" hidden></ul>
+    </section>
+
+    <section>
+      <div class="pages" id="pages"></div>
+      <p id="empty">Nenhuma página ainda.</p>
+      <div class="row">
+        <button id="download" class="ghost" type="button" disabled>Baixar PDF</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="row">
+        <label id="upload">URL da API
+          <input id="url" type="url" placeholder="https://sua-api/documentos" autocomplete="off">
+        </label>
+        <label>Token
+          <input id="token" type="text" placeholder="opcional" autocomplete="off">
+        </label>
+        <label>Campo
+          <input id="field" type="text" value="file">
+        </label>
+        <button id="send" type="button" disabled>Enviar PDF</button>
+      </div>
+      <p class="lede" style="margin:10px 0 0">O envio sai do navegador, com o login que você colar aqui. Quando o front do Gedocs chamar este agente, o token nem precisa passar por esta página.</p>
+    </section>
+  </main>
+  <script src="scanner.js"></script>
+  <script>
+    var api = Scanner.client("");
+    var scanners = [];
+    var current = null;
+
+    var device = document.getElementById("device");
+    var statusEl = document.getElementById("status");
+    var warnings = document.getElementById("warnings");
+    var pages = document.getElementById("pages");
+    var empty = document.getElementById("empty");
+
+    function say(text, isError) {
+      statusEl.textContent = text;
+      statusEl.className = isError ? "error" : "";
+    }
+
+    function paint(job) {
+      current = job;
+      var count = job ? job.pageCount : 0;
+      empty.hidden = count > 0;
+      while (pages.children.length > count) pages.lastChild.remove();
+      for (var n = pages.children.length + 1; n <= count; n++) {
+        var fig = document.createElement("figure");
+        var img = document.createElement("img");
+        img.alt = "Página " + n;
+        img.src = api.pageUrl(job.id, n);
+        var cap = document.createElement("figcaption");
+        cap.textContent = "Página " + n;
+        fig.append(img, cap);
+        pages.append(fig);
+      }
+      var done = job && job.status !== "running" && count > 0;
+      document.getElementById("download").disabled = !done;
+      document.getElementById("send").disabled = !done;
+      document.getElementById("stop").disabled = !job || job.status !== "running";
+      document.getElementById("scan").disabled = !scanners.length || (job && job.status === "running");
+    }
+
+    async function reload() {
+      say("Procurando scanners…");
+      var data = await api.scanners();
+      scanners = data.scanners || [];
+      device.innerHTML = "";
+      scanners.forEach(function (s, i) {
+        var opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = s.name + " · " + s.driver.toUpperCase();
+        device.append(opt);
+      });
+      warnings.innerHTML = "";
+      (data.warnings || []).forEach(function (w) {
+        var li = document.createElement("li");
+        li.textContent = w;
+        warnings.append(li);
+      });
+      warnings.hidden = warnings.childElementCount === 0;
+      if (!scanners.length) {
+        say("Nenhum scanner encontrado.");
+        document.getElementById("scan").disabled = true;
+        return;
+      }
+      say(scanners.length + (scanners.length === 1 ? " scanner encontrado." : " scanners encontrados."));
+      document.getElementById("scan").disabled = current && current.status === "running";
+    }
+
+    document.getElementById("reload").onclick = function () {
+      reload().catch(function (e) { say(e.message, true); });
+    };
+
+    document.getElementById("scan").onclick = async function () {
+      var chosen = scanners[Number(device.value)];
+      if (!chosen) return;
+      paint(null);
+      say("Digitalizando… se a janela do driver abrir, confirme nela.");
+      try {
+        var started = await api.start({
+          deviceId: chosen.id,
+          driver: chosen.driver,
+          dpi: Number(document.getElementById("dpi").value),
+          paperSource: document.getElementById("source").value,
+          nativeUi: document.getElementById("native").checked,
+        });
+        document.getElementById("stop").disabled = false;
+        document.getElementById("scan").disabled = true;
+        var job = await api.watch(started.id, paint);
+        paint(job);
+        if (job.status === "failed") say(job.error || "A digitalização falhou.", true);
+        else if (!job.pageCount) say("O scanner não devolveu páginas.");
+        else say(job.pageCount + (job.pageCount === 1 ? " página pronta." : " páginas prontas."));
+      } catch (e) {
+        say(e.message, true);
+        document.getElementById("scan").disabled = !scanners.length;
+      }
+    };
+
+    document.getElementById("stop").onclick = function () {
+      if (current) api.cancel(current.id);
+    };
+
+    document.getElementById("download").onclick = async function () {
+      try {
+        var blob = await api.pdfBlob(current.id);
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "digitalizacao.pdf";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+      } catch (e) { say(e.message, true); }
+    };
+
+    document.getElementById("send").onclick = async function () {
+      var url = document.getElementById("url").value.trim();
+      if (!url) { say("Informe a URL da API.", true); return; }
+      say("Enviando…");
+      try {
+        var result = await api.upload(current.id, {
+          url: url,
+          token: document.getElementById("token").value.trim(),
+          field: document.getElementById("field").value.trim() || "file",
+        });
+        say("API respondeu " + result.status + ".");
+      } catch (e) { say(e.message, true); }
+    };
+
+    api.health().then(reload).catch(function (e) { say(e.message, true); });
+  </script>
+</body>
+</html>

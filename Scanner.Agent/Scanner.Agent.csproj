@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Scanner</RootNamespace>
+    <AssemblyName>Scanner</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAPS2.Sdk" Version="1.6.1" />
+    <PackageReference Include="NAPS2.Images.Skia" Version="1.6.1" />
+    <PackageReference Include="NAPS2.Sdk.Worker.Win32" Version="1.6.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="fake-page.jpg" />
+  </ItemGroup>
+</Project>
