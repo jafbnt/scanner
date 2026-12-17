@@ -4,7 +4,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Scanner</RootNamespace>
-    <AssemblyName>Scanner</AssemblyName>
+    <AssemblyName>GedWebScanner</AssemblyName>
+    <Product>Ged Web Scanner</Product>
+    <AssemblyTitle>Ged Web Scanner</AssemblyTitle>
+    <AssemblyProduct>Ged Web Scanner</AssemblyProduct>
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>ged-connector.ico</ApplicationIcon>
   </PropertyGroup>

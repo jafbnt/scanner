@@ -32,8 +32,8 @@ if (Test-Path $appOut) { Remove-Item $appOut -Recurse -Force }
 dotnet publish $project -c $Configuration -r win-x64 --self-contained -o $appOut
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou." }
 
-if (-not (Test-Path (Join-Path $appOut "Scanner.exe"))) {
-  throw "Scanner.exe não foi gerado em $appOut"
+if (-not (Test-Path (Join-Path $appOut "GedWebScanner.exe"))) {
+  throw "GedWebScanner.exe não foi gerado em $appOut"
 }
 
 New-Item -ItemType Directory -Force -Path $distOut | Out-Null
@@ -42,8 +42,8 @@ Write-Host "Compilando instalador com Inno Setup..."
 & $iscc "/DDistDir=""$appOut""" "/DOutDir=""$distOut""" $iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC falhou." }
 
-$setup = Join-Path $distOut "GEDConnectorSetup.exe"
-if (-not (Test-Path $setup)) { throw "GEDConnectorSetup.exe não foi gerado." }
+$setup = Join-Path $distOut "GedWebScannerSetup.exe"
+if (-not (Test-Path $setup)) { throw "GedWebScannerSetup.exe não foi gerado." }
 
 $sizeMb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
 Write-Host ""

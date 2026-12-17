@@ -1,6 +1,6 @@
 ﻿#Requires -Version 5.1
 param(
-  [string]$InstallDir = "$env:LOCALAPPDATA\Scanner",
+  [string]$InstallDir = "$env:LOCALAPPDATA\GedWebScanner",
   [string]$TaskName = "ScannerAgent"
 )
 
@@ -11,7 +11,7 @@ Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction Silent
 $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
 Remove-ItemProperty -Path $runKey -Name $TaskName -ErrorAction SilentlyContinue
 
-Get-CimInstance Win32_Process -Filter "Name='Scanner.exe'" -ErrorAction SilentlyContinue |
+Get-CimInstance Win32_Process -Filter "Name='GedWebScanner.exe'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -and $_.ExecutablePath -like "$InstallDir*" } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
@@ -20,4 +20,4 @@ if (Test-Path $InstallDir) {
   Remove-Item $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "Scanner removido (tarefa, Run e pasta de instalação)."
+Write-Host "Ged Web Scanner removido (tarefa, Run e pasta de instalação)."

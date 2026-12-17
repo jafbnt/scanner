@@ -5,7 +5,7 @@
   (equivalente prático ao Dynamic Web TWAIN Service, sem Session 0).
 #>
 param(
-  [string]$InstallDir = "$env:LOCALAPPDATA\Scanner",
+  [string]$InstallDir = "$env:LOCALAPPDATA\GedWebScanner",
   [string]$TaskName = "ScannerAgent",
   [int]$Port = 7227
 )
@@ -14,21 +14,21 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $root "Scanner.Agent\Scanner.Agent.csproj"
 
-Write-Host "Publicando Scanner (self-contained)..."
+Write-Host "Publicando Ged Web Scanner (self-contained)..."
 dotnet publish $project -c Release -r win-x64 --self-contained -o $InstallDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish falhou." }
 
-$exe = Join-Path $InstallDir "Scanner.exe"
-if (-not (Test-Path $exe)) { throw "Scanner.exe não encontrado em $InstallDir" }
+$exe = Join-Path $InstallDir "GedWebScanner.exe"
+if (-not (Test-Path $exe)) { throw "GedWebScanner.exe não encontrado em $InstallDir" }
 
 # Encerra instância anterior (se houver) antes de registrar/iniciar.
-Get-CimInstance Win32_Process -Filter "Name='Scanner.exe'" -ErrorAction SilentlyContinue |
+Get-CimInstance Win32_Process -Filter "Name='GedWebScanner.exe'" -ErrorAction SilentlyContinue |
   Where-Object { $_.ExecutablePath -and $_.ExecutablePath -like "$InstallDir*" } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
 Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
 
-$action = New-ScheduledTaskAction -Execute $exe -WorkingDirectory $InstallDir
+$action = New-ScheduledTaskAction -Execute $exe -Argument "--autostart" -WorkingDirectory $InstallDir
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet `
   -AllowStartIfOnBatteries `
@@ -45,12 +45,12 @@ Register-ScheduledTask `
   -Trigger $trigger `
   -Settings $settings `
   -Principal $principal `
-  -Description "Agente local do Scanner (http://127.0.0.1:$Port). Inicia no logon; precisa da sessão do usuário para TWAIN." `
+  -Description "Agente local Ged Web Scanner (http://127.0.0.1:$Port). Inicia no logon; precisa da sessão do usuário para TWAIN." `
   -Force | Out-Null
 
 # Também no Run (fallback se a tarefa for desativada).
 $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
-Set-ItemProperty -Path $runKey -Name $TaskName -Value "`"$exe`""
+Set-ItemProperty -Path $runKey -Name $TaskName -Value "`"$exe`" --autostart"
 
 Start-ScheduledTask -TaskName $TaskName
 Start-Sleep -Seconds 2

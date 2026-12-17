@@ -1,6 +1,6 @@
 param(
   [string]$TaskName = "ScannerAgent",
-  [string]$ExeName = "Scanner.exe"
+  [string]$ExeName = "GedWebScanner.exe"
 )
 
 Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue

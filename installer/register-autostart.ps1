@@ -11,7 +11,7 @@ $dir = Split-Path -Parent $exe
 
 Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
 
-$action = New-ScheduledTaskAction -Execute $exe -WorkingDirectory $dir
+$action = New-ScheduledTaskAction -Execute $exe -Argument "--autostart" -WorkingDirectory $dir
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet `
   -AllowStartIfOnBatteries `
@@ -28,8 +28,8 @@ Register-ScheduledTask `
   -Trigger $trigger `
   -Settings $settings `
   -Principal $principal `
-  -Description "Agente local GED Connector (Scanner)." `
+  -Description "Agente local Ged Web Scanner." `
   -Force | Out-Null
 
 $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
-Set-ItemProperty -Path $runKey -Name $TaskName -Value "`"$exe`""
+Set-ItemProperty -Path $runKey -Name $TaskName -Value "`"$exe`" --autostart"

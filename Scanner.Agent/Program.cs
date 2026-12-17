@@ -5,6 +5,7 @@ var port = int.TryParse(Environment.GetEnvironmentVariable("SCANNER_PORT"), out 
 var origins = (Environment.GetEnvironmentVariable("SCANNER_ORIGINS") ?? "")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 var fake = Environment.GetEnvironmentVariable("SCANNER_FAKE") == "1";
+var autoStart = args.Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase));
 var underTest = AppDomain.CurrentDomain.GetAssemblies()
     .Any(a => a.GetName().Name == "Microsoft.AspNetCore.Mvc.Testing");
 
@@ -12,7 +13,8 @@ var underTest = AppDomain.CurrentDomain.GetAssemblies()
 using var singleton = new Mutex(true, $@"Local\Scanner.Agent:{port}", out var createdNew);
 if (!underTest && !createdNew)
 {
-    Console.Error.WriteLine($"Scanner já está em execução em http://127.0.0.1:{port}");
+    // WinExe não tem console: abre a UI pra o duplo clique não parecer “morto”.
+    OpenUi(port);
     return;
 }
 
@@ -149,11 +151,31 @@ app.MapGet("/api/scans/{id}/pages/{number:int}/document", (string id, int number
 app.MapFallbackToFile("index.html");
 
 app.Lifetime.ApplicationStarted.Register(() =>
+{
     Console.WriteLine(fake
         ? $"Modo de teste (sem scanner) em http://127.0.0.1:{port}"
-        : $"Scanner em http://127.0.0.1:{port}"));
+        : $"Ged Web Scanner em http://127.0.0.1:{port}");
+    if (!underTest && !autoStart)
+        OpenUi(port);
+});
 
 app.Run();
+
+static void OpenUi(int listenPort)
+{
+    try
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = $"http://127.0.0.1:{listenPort}/",
+            UseShellExecute = true,
+        });
+    }
+    catch
+    {
+        // sem browser padrão — o agente já está (ou ficará) escutando
+    }
+}
 
 public sealed record ScanRequest(
     string DeviceId,
