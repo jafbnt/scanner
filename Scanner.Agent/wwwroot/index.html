@@ -24,31 +24,109 @@
       margin-bottom: 14px;
     }
     .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .prefs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px 16px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #ebe6dc;
+    }
+    .prefs h2, .export h2 {
+      grid-column: 1 / -1;
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 650;
+      color: #5c574e;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
     label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5c574e; }
-    label.check { flex-direction: row; align-items: center; gap: 8px; padding-bottom: 8px; }
+    label.check, label.radio {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0 0;
+      user-select: none;
+    }
+    label.radio { padding: 6px 0; }
     select, input[type="url"], input[type="text"], input[type="number"] {
       font: inherit; color: inherit;
       border: 1px solid #d5cfc4; border-radius: 8px;
       padding: 8px 10px; background: #fff; min-width: 0;
     }
-    select { min-width: 260px; }
+    select { min-width: 180px; }
     button {
       font: inherit; border: 0; border-radius: 8px;
       padding: 9px 14px; background: #1f3a34; color: #fff; cursor: pointer;
     }
     button.ghost { background: #efeae2; color: #1c1b19; }
+    button.icon {
+      padding: 6px 10px;
+      min-width: 36px;
+      background: #efeae2;
+      color: #1c1b19;
+    }
     button:disabled { opacity: 0.5; cursor: default; }
     #status { min-height: 1.2em; margin: 10px 0 0; color: #5c574e; }
     #status.error { color: #8c2f2f; }
-    .pages { display: flex; flex-wrap: wrap; gap: 12px; }
-    .pages figure { margin: 0; width: 160px; }
-    .pages img {
-      width: 160px; height: 210px; object-fit: contain;
-      background: #f7f5f1; border: 1px solid #e4dfd6; border-radius: 8px;
+    .pages {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
     }
-    .pages figcaption { font-size: 12px; color: #5c574e; margin-top: 4px; }
+    .pages article {
+      margin: 0;
+      padding: 10px;
+      border: 1px solid #e4dfd6;
+      border-radius: 10px;
+      background: #fbfaf7;
+    }
+    .pages img {
+      display: block;
+      width: 100%;
+      height: 210px;
+      object-fit: contain;
+      background: #f7f5f1;
+      border: 1px solid #e4dfd6;
+      border-radius: 8px;
+    }
+    .pages .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .pages .title {
+      font-size: 12px;
+      color: #5c574e;
+    }
+    .file-name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .file-name input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+    }
+    .file-name .ext {
+      font-size: 13px;
+      color: #5c574e;
+      white-space: nowrap;
+    }
+    .move { display: flex; gap: 6px; }
+    .modes {
+      display: grid;
+      gap: 2px;
+      margin: 10px 0 14px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .hint { margin: 0 0 12px; font-size: 13px; color: #5c574e; }
     .warn { margin: 8px 0 0; padding-left: 18px; color: #7a5b20; }
     #upload { flex: 1; min-width: 240px; }
+    #bundleBox, #pageNamesHint { margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -61,27 +139,35 @@
         <label>Scanner
           <select id="device"></select>
         </label>
-        <label>DPI
-          <select id="dpi">
-            <option>150</option>
-            <option selected>200</option>
-            <option>300</option>
-            <option>600</option>
-          </select>
-        </label>
-        <label>Origem
-          <select id="source">
-            <option value="auto">Automática</option>
-            <option value="flatbed">Mesa</option>
-            <option value="feeder">Alimentador</option>
-            <option value="duplex">Frente e verso</option>
-          </select>
-        </label>
-        <label class="check"><input id="native" type="checkbox" checked> Janela do driver</label>
         <button id="scan" type="button">Digitalizar</button>
         <button id="reload" class="ghost" type="button">Atualizar lista</button>
         <button id="stop" class="ghost" type="button" disabled>Parar</button>
       </div>
+
+      <div class="prefs" aria-label="Pré-configurações">
+        <h2>Pré-configurações</h2>
+        <label>Resolução (DPI)
+          <select id="dpi">
+            <option>150</option>
+            <option selected>200</option>
+            <option>300</option>
+            <option>400</option>
+            <option>600</option>
+          </select>
+        </label>
+        <label>Tipo de pixel
+          <select id="bitDepth">
+            <option value="bw">P&amp;B</option>
+            <option value="gray">Cinza</option>
+            <option value="color" selected>Cor</option>
+          </select>
+        </label>
+        <label class="check"><input id="native" type="checkbox" checked> Mostrar UI do scanner</label>
+        <label class="check"><input id="adf" type="checkbox"> Usar ADF</label>
+        <label class="check"><input id="duplex" type="checkbox"> Digitalização 2 lados</label>
+        <label class="check"><input id="blank" type="checkbox"> Remover página em branco</label>
+      </div>
+
       <p id="status" aria-live="polite">Procurando o agente…</p>
       <ul id="warnings" class="warn" hidden></ul>
     </section>
@@ -89,12 +175,37 @@
     <section>
       <div class="pages" id="pages"></div>
       <p id="empty">Nenhuma página ainda.</p>
-      <div class="row">
-        <button id="download" class="ghost" type="button" disabled>Baixar PDF</button>
-      </div>
     </section>
 
-    <section>
+    <section class="export" id="export" hidden>
+      <h2>Salvar / Enviar</h2>
+      <p class="hint" id="modeHint">Escolha como exportar as páginas.</p>
+
+      <div class="modes" role="radiogroup" aria-label="Formato de saída">
+        <label class="radio">
+          <input type="radio" name="mode" value="pdf-one" checked>
+          Todas as imagens em um único PDF
+        </label>
+        <label class="radio">
+          <input type="radio" name="mode" value="pdf-each">
+          Cada imagem em 1 PDF
+        </label>
+        <label class="radio">
+          <input type="radio" name="mode" value="images">
+          Imagens separadas (PNG)
+        </label>
+      </div>
+
+      <div id="bundleBox">
+        <label>Nome do arquivo
+          <span class="file-name">
+            <input id="bundleName" type="text" value="digitalizacao" autocomplete="off" spellcheck="false">
+            <span class="ext">.pdf</span>
+          </span>
+        </label>
+      </div>
+      <p class="hint" id="pageNamesHint" hidden>Edite o nome de cada arquivo nas miniaturas. A extensão fica fixa.</p>
+
       <div class="row">
         <label id="upload">URL da API
           <input id="url" type="url" placeholder="https://sua-api/documentos" autocomplete="off">
@@ -105,9 +216,12 @@
         <label>Campo
           <input id="field" type="text" value="file">
         </label>
-        <button id="send" type="button" disabled>Enviar PDF</button>
       </div>
-      <p class="lede" style="margin:10px 0 0">O envio sai do navegador, com o login que você colar aqui. Quando o front do Gedocs chamar este agente, o token nem precisa passar por esta página.</p>
+
+      <div class="actions">
+        <button id="save" type="button">Salvar</button>
+        <button id="send" type="button">Enviar</button>
+      </div>
     </section>
   </main>
   <script src="scanner.js"></script>
@@ -115,38 +229,198 @@
     var api = Scanner.client("");
     var scanners = [];
     var current = null;
+    var order = [];
+    var names = [];
+    var paintedJobId = null;
 
     var device = document.getElementById("device");
     var statusEl = document.getElementById("status");
     var warnings = document.getElementById("warnings");
     var pages = document.getElementById("pages");
     var empty = document.getElementById("empty");
+    var exportBox = document.getElementById("export");
 
     function say(text, isError) {
       statusEl.textContent = text;
       statusEl.className = isError ? "error" : "";
     }
 
+    function mode() {
+      var el = document.querySelector('input[name="mode"]:checked');
+      return el ? el.value : "pdf-one";
+    }
+
+    function pad(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function cleanStem(value, fallback) {
+      var stem = String(value || "").trim().replace(/[\\/:*?"<>|]+/g, "").replace(/\.+$/g, "");
+      return stem || fallback;
+    }
+
+    function defaultName(n) {
+      return "imagem-" + pad(n);
+    }
+
+    function syncModeUi() {
+      var m = mode();
+      var one = m === "pdf-one";
+      document.getElementById("bundleBox").hidden = !one;
+      document.getElementById("pageNamesHint").hidden = one;
+      document.querySelector("#bundleBox .ext").textContent = ".pdf";
+      document.getElementById("modeHint").textContent = one
+        ? "No PDF único você pode renomear o arquivo e reordenar as páginas."
+        : m === "pdf-each"
+          ? "Cada página vira um PDF (ex.: imagem-01.pdf). Edite só o nome."
+          : "Cada página vira um PNG (ex.: imagem-01.png). Edite só o nome.";
+      renderPages();
+    }
+
+    function ready() {
+      return !!(current && current.status !== "running" && order.length);
+    }
+
+    function setActions() {
+      var ok = ready();
+      document.getElementById("save").disabled = !ok;
+      document.getElementById("send").disabled = !ok;
+      exportBox.hidden = !(current && (current.pageCount || 0) > 0 && current.status !== "running");
+      document.getElementById("stop").disabled = !current || current.status !== "running";
+      document.getElementById("scan").disabled = !scanners.length || (current && current.status === "running");
+    }
+
+    function move(index, delta) {
+      var next = index + delta;
+      if (next < 0 || next >= order.length) return;
+      var o = order[index];
+      order[index] = order[next];
+      order[next] = o;
+      var n = names[index];
+      names[index] = names[next];
+      names[next] = n;
+      renderPages();
+    }
+
+    function renderPages() {
+      var count = order.length;
+      empty.hidden = count > 0;
+      pages.innerHTML = "";
+      var m = mode();
+      var ext = m === "images" ? ".png" : ".pdf";
+      var showNames = m !== "pdf-one";
+      var showMove = m === "pdf-one";
+
+      order.forEach(function (pageNo, index) {
+        var card = document.createElement("article");
+        var img = document.createElement("img");
+        img.alt = "Página " + (index + 1);
+        img.src = api.pageUrl(current.id, pageNo) + "?v=" + pageNo + "-" + index;
+
+        var meta = document.createElement("div");
+        meta.className = "meta";
+
+        var title = document.createElement("div");
+        title.className = "title";
+        title.textContent = "Página " + (index + 1);
+        meta.append(title);
+
+        if (showNames) {
+          var wrap = document.createElement("label");
+          wrap.textContent = "Arquivo";
+          var row = document.createElement("span");
+          row.className = "file-name";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.value = names[index] || defaultName(index + 1);
+          input.autocomplete = "off";
+          input.spellcheck = false;
+          input.oninput = function () {
+            names[index] = this.value;
+          };
+          var extEl = document.createElement("span");
+          extEl.className = "ext";
+          extEl.textContent = ext;
+          row.append(input, extEl);
+          wrap.append(row);
+          meta.append(wrap);
+        }
+
+        if (showMove) {
+          var moveRow = document.createElement("div");
+          moveRow.className = "move";
+          var left = document.createElement("button");
+          left.type = "button";
+          left.className = "icon";
+          left.textContent = "←";
+          left.title = "Esquerda";
+          left.disabled = index === 0;
+          left.onclick = function () { move(index, -1); };
+          var right = document.createElement("button");
+          right.type = "button";
+          right.className = "icon";
+          right.textContent = "→";
+          right.title = "Direita";
+          right.disabled = index === order.length - 1;
+          right.onclick = function () { move(index, 1); };
+          moveRow.append(left, right);
+          meta.append(moveRow);
+        }
+
+        card.append(img, meta);
+        pages.append(card);
+      });
+      setActions();
+    }
+
     function paint(job) {
       current = job;
       var count = job ? job.pageCount : 0;
-      empty.hidden = count > 0;
-      while (pages.children.length > count) pages.lastChild.remove();
-      for (var n = pages.children.length + 1; n <= count; n++) {
-        var fig = document.createElement("figure");
-        var img = document.createElement("img");
-        img.alt = "Página " + n;
-        img.src = api.pageUrl(job.id, n);
-        var cap = document.createElement("figcaption");
-        cap.textContent = "Página " + n;
-        fig.append(img, cap);
-        pages.append(fig);
+      if (!job || count === 0) {
+        order = [];
+        names = [];
+        paintedJobId = job && job.id;
+        pages.innerHTML = "";
+        empty.hidden = false;
+        setActions();
+        return;
       }
-      var done = job && job.status !== "running" && count > 0;
-      document.getElementById("download").disabled = !done;
-      document.getElementById("send").disabled = !done;
-      document.getElementById("stop").disabled = !job || job.status !== "running";
-      document.getElementById("scan").disabled = !scanners.length || (job && job.status === "running");
+
+      if (paintedJobId !== job.id) {
+        paintedJobId = job.id;
+        order = [];
+        names = [];
+      }
+
+      while (order.length < count) {
+        var n = order.length + 1;
+        order.push(n);
+        names.push(defaultName(n));
+      }
+      while (order.length > count) {
+        order.pop();
+        names.pop();
+      }
+
+      if (job.status === "running") {
+        empty.hidden = count > 0;
+        pages.innerHTML = "";
+        for (var i = 0; i < count; i++) {
+          var fig = document.createElement("article");
+          var img = document.createElement("img");
+          img.alt = "Página " + (i + 1);
+          img.src = api.pageUrl(job.id, order[i]);
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.innerHTML = '<div class="title">Página ' + (i + 1) + "</div>";
+          fig.append(img, meta);
+          pages.append(fig);
+        }
+        setActions();
+        return;
+      }
+
+      renderPages();
     }
 
     async function reload() {
@@ -176,9 +450,97 @@
       document.getElementById("scan").disabled = current && current.status === "running";
     }
 
+    function downloadBlob(blob, fileName) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    }
+
+    function jpegToPng(blob) {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            canvas.getContext("2d").drawImage(img, 0, 0);
+            canvas.toBlob(function (png) {
+              URL.revokeObjectURL(url);
+              if (!png) reject(new Error("Falha ao converter PNG."));
+              else resolve(png);
+            }, "image/png");
+          } catch (e) {
+            URL.revokeObjectURL(url);
+            reject(e);
+          }
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          reject(new Error("Não foi possível ler a imagem."));
+        };
+        img.src = url;
+      });
+    }
+
+    async function buildFiles() {
+      var m = mode();
+      var files = [];
+      if (m === "pdf-one") {
+        var name = cleanStem(document.getElementById("bundleName").value, "digitalizacao") + ".pdf";
+        files.push({ name: name, blob: await api.pdfBlob(current.id, order.slice()) });
+        return files;
+      }
+      for (var i = 0; i < order.length; i++) {
+        var stem = cleanStem(names[i], defaultName(i + 1));
+        if (m === "pdf-each") {
+          files.push({
+            name: stem + ".pdf",
+            blob: await api.pagePdfBlob(current.id, order[i]),
+          });
+        } else {
+          var jpeg = await api.pageBlob(current.id, order[i]);
+          files.push({
+            name: stem + ".png",
+            blob: await jpegToPng(jpeg),
+          });
+        }
+      }
+      return files;
+    }
+
+    function target() {
+      return {
+        url: document.getElementById("url").value.trim(),
+        token: document.getElementById("token").value.trim(),
+        field: document.getElementById("field").value.trim() || "file",
+      };
+    }
+
     document.getElementById("reload").onclick = function () {
       reload().catch(function (e) { say(e.message, true); });
     };
+
+    function paperSource() {
+      if (document.getElementById("duplex").checked) return "duplex";
+      if (document.getElementById("adf").checked) return "feeder";
+      return "flatbed";
+    }
+
+    document.getElementById("duplex").onchange = function () {
+      if (this.checked) document.getElementById("adf").checked = true;
+    };
+
+    document.getElementById("adf").onchange = function () {
+      if (!this.checked) document.getElementById("duplex").checked = false;
+    };
+
+    document.querySelectorAll('input[name="mode"]').forEach(function (el) {
+      el.onchange = syncModeUi;
+    });
 
     document.getElementById("scan").onclick = async function () {
       var chosen = scanners[Number(device.value)];
@@ -190,8 +552,10 @@
           deviceId: chosen.id,
           driver: chosen.driver,
           dpi: Number(document.getElementById("dpi").value),
-          paperSource: document.getElementById("source").value,
+          paperSource: paperSource(),
           nativeUi: document.getElementById("native").checked,
+          bitDepth: document.getElementById("bitDepth").value,
+          excludeBlankPages: document.getElementById("blank").checked,
         });
         document.getElementById("stop").disabled = false;
         document.getElementById("scan").disabled = true;
@@ -210,31 +574,37 @@
       if (current) api.cancel(current.id);
     };
 
-    document.getElementById("download").onclick = async function () {
+    document.getElementById("save").onclick = async function () {
+      if (!ready()) return;
+      say("Preparando arquivos…");
       try {
-        var blob = await api.pdfBlob(current.id);
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "digitalizacao.pdf";
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+        var files = await buildFiles();
+        for (var i = 0; i < files.length; i++) {
+          downloadBlob(files[i].blob, files[i].name);
+          if (files.length > 1) await new Promise(function (r) { setTimeout(r, 250); });
+        }
+        say(files.length === 1 ? "Arquivo salvo." : files.length + " arquivos salvos.");
       } catch (e) { say(e.message, true); }
     };
 
     document.getElementById("send").onclick = async function () {
-      var url = document.getElementById("url").value.trim();
-      if (!url) { say("Informe a URL da API.", true); return; }
+      if (!ready()) return;
+      var dest = target();
+      if (!dest.url) { say("Informe a URL da API.", true); return; }
       say("Enviando…");
       try {
-        var result = await api.upload(current.id, {
-          url: url,
-          token: document.getElementById("token").value.trim(),
-          field: document.getElementById("field").value.trim() || "file",
-        });
-        say("API respondeu " + result.status + ".");
+        var files = await buildFiles();
+        var last = null;
+        for (var i = 0; i < files.length; i++) {
+          last = await api.uploadBlob(dest, files[i].blob, files[i].name);
+        }
+        say(files.length === 1
+          ? "API respondeu " + last.status + "."
+          : files.length + " arquivos enviados. Última resposta " + last.status + ".");
       } catch (e) { say(e.message, true); }
     };
 
+    syncModeUi();
     api.health().then(reload).catch(function (e) { say(e.message, true); });
   </script>
 </body>

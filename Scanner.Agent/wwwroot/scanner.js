@@ -23,6 +23,17 @@
       return body;
     }
 
+    async function blob(path, options) {
+      var res;
+      try {
+        res = await fetch(root + path, init(options));
+      } catch (e) {
+        throw new Error("O agente local não está aberto nesta máquina.");
+      }
+      if (!res.ok) throw new Error("Não foi possível obter o arquivo.");
+      return res.blob();
+    }
+
     return {
       health: function () { return json("/api/health"); },
       scanners: function () { return json("/api/scanners"); },
@@ -40,15 +51,25 @@
       pageUrl: function (id, number) {
         return root + "/api/scans/" + id + "/pages/" + number;
       },
-      async pdfBlob(id) {
-        var res = await fetch(root + "/api/scans/" + id + "/document", init());
-        if (!res.ok) throw new Error("Não foi possível montar o PDF.");
-        return res.blob();
+      pageBlob: function (id, number) {
+        return blob("/api/scans/" + id + "/pages/" + number);
       },
-      async upload(id, target) {
-        var blob = await this.pdfBlob(id);
+      pagePdfBlob: function (id, number) {
+        return blob("/api/scans/" + id + "/pages/" + number + "/document");
+      },
+      async pdfBlob(id, order) {
+        if (order && order.length) {
+          return blob("/api/scans/" + id + "/document", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ order: order }),
+          });
+        }
+        return blob("/api/scans/" + id + "/document");
+      },
+      async uploadBlob(target, fileBlob, fileName) {
         var body = new FormData();
-        body.append(target.field || "file", blob, "digitalizacao.pdf");
+        body.append(target.field || "file", fileBlob, fileName);
         var headers = {};
         if (target.token) {
           headers.Authorization = /^bearer\s/i.test(target.token) ? target.token : "Bearer " + target.token;
@@ -57,6 +78,10 @@
         var text = await res.text();
         if (!res.ok) throw new Error(text || ("A API respondeu " + res.status));
         return { status: res.status, body: text };
+      },
+      async upload(id, target) {
+        var fileBlob = await this.pdfBlob(id);
+        return this.uploadBlob(target, fileBlob, target.fileName || "digitalizacao.pdf");
       },
       async watch(id, onJob) {
         for (;;) {

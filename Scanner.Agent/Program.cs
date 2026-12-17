@@ -8,7 +8,20 @@ var fake = Environment.GetEnvironmentVariable("SCANNER_FAKE") == "1";
 var underTest = AppDomain.CurrentDomain.GetAssemblies()
     .Any(a => a.GetName().Name == "Microsoft.AspNetCore.Mvc.Testing");
 
+// Uma instância só — o auto-start no logon não deve abrir outro processo.
+using var singleton = new Mutex(true, $@"Local\Scanner.Agent:{port}", out var createdNew);
+if (!underTest && !createdNew)
+{
+    Console.Error.WriteLine($"Scanner já está em execução em http://127.0.0.1:{port}");
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddSimpleConsole(o =>
+{
+    o.SingleLine = true;
+    o.TimestampFormat = "HH:mm:ss ";
+});
 if (!underTest)
     builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
 
@@ -49,11 +62,21 @@ app.MapPost("/api/scans", (ScanRequest req, IScanner scanner, ScanStore store) =
     var source = string.IsNullOrWhiteSpace(req.PaperSource) ? "auto" : req.PaperSource.Trim().ToLowerInvariant();
     if (source is not ("auto" or "flatbed" or "feeder" or "duplex"))
         return Results.BadRequest(new { error = "Origem do papel inválida." });
+    var bitDepth = string.IsNullOrWhiteSpace(req.BitDepth) ? "color" : req.BitDepth.Trim().ToLowerInvariant();
+    if (bitDepth is not ("color" or "gray" or "grayscale" or "bw" or "blackandwhite"))
+        return Results.BadRequest(new { error = "Tipo de pixel inválido." });
 
     if (!store.TryBegin(out var job))
         return Results.Conflict(new { error = "Já existe uma digitalização em andamento." });
 
-    var command = new ScanCommand(req.DeviceId, req.Driver, req.Dpi, source, req.NativeUi ?? true);
+    var command = new ScanCommand(
+        req.DeviceId,
+        req.Driver,
+        req.Dpi,
+        source,
+        req.NativeUi ?? true,
+        bitDepth,
+        req.ExcludeBlankPages ?? false);
     _ = Task.Run(async () =>
     {
         try
@@ -101,11 +124,26 @@ app.MapGet("/api/scans/{id}/pages/{number:int}", (string id, int number, ScanSto
     return Results.File(page, "image/jpeg");
 });
 
-app.MapGet("/api/scans/{id}/document", (string id, ScanStore store) =>
+app.MapGet("/api/scans/{id}/document", (string id, ScanStore store, string? order) =>
 {
-    var pdf = store.Pdf(id);
+    var pages = ParseOrder(order);
+    var pdf = store.Pdf(id, pages);
     if (pdf is null) return Results.NotFound(new { error = "Ainda não há páginas para montar o PDF." });
     return Results.File(pdf, "application/pdf", "digitalizacao.pdf");
+});
+
+app.MapPost("/api/scans/{id}/document", (string id, DocumentOrder? body, ScanStore store) =>
+{
+    var pdf = store.Pdf(id, body?.Order);
+    if (pdf is null) return Results.NotFound(new { error = "Ainda não há páginas para montar o PDF." });
+    return Results.File(pdf, "application/pdf", "digitalizacao.pdf");
+});
+
+app.MapGet("/api/scans/{id}/pages/{number:int}/document", (string id, int number, ScanStore store) =>
+{
+    var pdf = store.PdfPage(id, number);
+    if (pdf is null) return Results.NotFound(new { error = "Página não encontrada." });
+    return Results.File(pdf, "application/pdf", $"imagem-{number:00}.pdf");
 });
 
 app.MapFallbackToFile("index.html");
@@ -117,6 +155,29 @@ app.Lifetime.ApplicationStarted.Register(() =>
 
 app.Run();
 
-public sealed record ScanRequest(string DeviceId, string Driver, int Dpi, string? PaperSource, bool? NativeUi);
+public sealed record ScanRequest(
+    string DeviceId,
+    string Driver,
+    int Dpi,
+    string? PaperSource,
+    bool? NativeUi,
+    string? BitDepth = null,
+    bool? ExcludeBlankPages = null);
 
-public partial class Program;
+public sealed record DocumentOrder(int[]? Order);
+
+public partial class Program
+{
+    private static int[]? ParseOrder(string? order)
+    {
+        if (string.IsNullOrWhiteSpace(order)) return null;
+        var parts = order.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var pages = new int[parts.Length];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (!int.TryParse(parts[i], out pages[i]) || pages[i] < 1)
+                return null;
+        }
+        return pages;
+    }
+}

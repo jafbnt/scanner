@@ -4,7 +4,32 @@ Programa local que escuta só em `http://127.0.0.1:7227`. O navegador pede a dig
 
 No Windows ele lista scanner por WIA, TWAIN e rede (eSCL), pelo NAPS2. O emulador TWAIN entra nessa lista. Deixe **Janela do driver** marcada: o emulador entrega a imagem por essa janela.
 
-## Rodar no PC do emulador
+## Instalador (Setup.exe)
+
+Gera `dist\ScannerSetup.exe` (self-contained, sem precisar de .NET no PC de destino):
+
+```bat
+powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
+```
+
+Requisito na máquina que **gera** o instalador: [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`).
+
+No PC de destino, rode o `ScannerSetup.exe`. Marque **Iniciar com o Windows** — sobe no logon, no mesmo espírito do Dynamic Web TWAIN Service, mas **na sessão do usuário** (TWAIN não funciona bem como serviço Session 0).
+
+## Instalar via script (dev)
+
+```bat
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+```
+
+Remover:
+
+```bat
+powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1
+```
+Ou use “Desinstalar Scanner” no menu Iniciar, se instalou pelo Setup.
+
+## Rodar no PC (desenvolvimento)
 
 Com o .NET 8 instalado:
 
@@ -15,9 +40,7 @@ dotnet run --project Scanner.Agent
 
 Abra `http://127.0.0.1:7227`.
 
-## Gerar o exe
-
-Publique e coloque um atalho na pasta Inicializar, para abrir com o Windows:
+## Gerar o exe (sem instalar)
 
 ```bat
 dotnet publish Scanner.Agent -c Release -r win-x64 --self-contained -o dist

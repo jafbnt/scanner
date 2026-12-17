@@ -60,6 +60,8 @@ public sealed class Naps2Scanner : IScanner, IDisposable
             Dpi = command.Dpi,
             PaperSource = Paper(command.PaperSource),
             UseNativeUI = command.NativeUi,
+            BitDepth = Depth(command.BitDepth),
+            ExcludeBlankPages = command.ExcludeBlankPages,
         };
 
         await foreach (var image in _controller.Scan(options, ct))
@@ -97,6 +99,14 @@ public sealed class Naps2Scanner : IScanner, IDisposable
         "duplex" => PaperSource.Duplex,
         "auto" or "" => PaperSource.Auto,
         _ => throw new ArgumentException("Origem do papel inválida."),
+    };
+
+    private static BitDepth Depth(string value) => value.ToLowerInvariant() switch
+    {
+        "bw" or "blackandwhite" => BitDepth.BlackAndWhite,
+        "gray" or "grayscale" => BitDepth.Grayscale,
+        "color" or "" => BitDepth.Color,
+        _ => throw new ArgumentException("Tipo de pixel inválido."),
     };
 }
 

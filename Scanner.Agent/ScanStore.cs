@@ -4,7 +4,14 @@ public sealed record ScannerDevice(string Id, string Name, string Driver);
 
 public sealed record ScannerList(IReadOnlyList<ScannerDevice> Scanners, IReadOnlyList<string> Warnings);
 
-public sealed record ScanCommand(string DeviceId, string Driver, int Dpi, string PaperSource, bool NativeUi);
+public sealed record ScanCommand(
+    string DeviceId,
+    string Driver,
+    int Dpi,
+    string PaperSource,
+    bool NativeUi,
+    string BitDepth,
+    bool ExcludeBlankPages);
 
 public sealed record JobView(string Id, string Status, string? Error, int PageCount);
 
@@ -70,16 +77,39 @@ public sealed class ScanStore
         }
     }
 
-    public byte[]? Pdf(string id)
+    public byte[]? Pdf(string id, IReadOnlyList<int>? order = null)
     {
         byte[][] pages;
         lock (_gate)
         {
             if (!_jobs.TryGetValue(id, out var job) || job.Pages.Count == 0)
                 return null;
-            pages = job.Pages.ToArray();
+            if (order is null || order.Count == 0)
+            {
+                pages = job.Pages.ToArray();
+            }
+            else
+            {
+                pages = new byte[order.Count][];
+                for (var i = 0; i < order.Count; i++)
+                {
+                    var n = order[i];
+                    if (n < 1 || n > job.Pages.Count) return null;
+                    pages[i] = job.Pages[n - 1];
+                }
+            }
         }
         return JpegPdf.Build(pages);
+    }
+
+    public byte[]? PdfPage(string id, int number)
+    {
+        lock (_gate)
+        {
+            if (!_jobs.TryGetValue(id, out var job) || number < 1 || number > job.Pages.Count)
+                return null;
+            return JpegPdf.Build([job.Pages[number - 1]]);
+        }
     }
 
     public void Complete(string id)
