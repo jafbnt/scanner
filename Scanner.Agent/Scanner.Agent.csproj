@@ -6,7 +6,11 @@
     <RootNamespace>Scanner</RootNamespace>
     <AssemblyName>Scanner</AssemblyName>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>ged-connector.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <Content Include="ged-connector.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NAPS2.Sdk" Version="1.6.1" />
     <PackageReference Include="NAPS2.Images.Skia" Version="1.6.1" />

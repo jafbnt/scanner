@@ -28,7 +28,7 @@ Register-ScheduledTask `
   -Trigger $trigger `
   -Settings $settings `
   -Principal $principal `
-  -Description "Agente local do Scanner (http://127.0.0.1:7227)." `
+  -Description "Agente local GED Connector (Scanner)." `
   -Force | Out-Null
 
 $runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"

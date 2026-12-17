@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Publica o Scanner e gera dist\ScannerSetup.exe (Inno Setup).
+  Publica o Scanner e gera dist\GEDConnectorSetup.exe (Inno Setup).
 #>
 param(
   [string]$Configuration = "Release"
@@ -42,10 +42,10 @@ Write-Host "Compilando instalador com Inno Setup..."
 & $iscc "/DDistDir=""$appOut""" "/DOutDir=""$distOut""" $iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC falhou." }
 
-$setup = Join-Path $distOut "ScannerSetup.exe"
-if (-not (Test-Path $setup)) { throw "ScannerSetup.exe não foi gerado." }
+$setup = Join-Path $distOut "GEDConnectorSetup.exe"
+if (-not (Test-Path $setup)) { throw "GEDConnectorSetup.exe não foi gerado." }
 
 $sizeMb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
 Write-Host ""
 Write-Host "OK: $setup ($sizeMb MB)"
-Write-Host "Distribua esse arquivo. No PC de destino, execute e marque 'Iniciar com o Windows'."
+Write-Host "3 telas: Bem-vindo → Licença → Instalar. Atalho e auto-start já vêm ativos."

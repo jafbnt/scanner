@@ -1,0 +1,60 @@
+Acordo de Licença do GED Connector (Scanner)
+Data de revisão: 17/12/2026
+
+IMPORTANTE — LEIA COM ATENÇÃO: ESTE É UM ACORDO LEGAL ENTRE VOCÊ (OU O “LICENCIADO”) E O FORNECEDOR DO GED CONNECTOR, RELATIVO AO SOFTWARE DO AGENTE LOCAL DE DIGITALIZAÇÃO E À DOCUMENTAÇÃO ELETRÔNICA OU ONLINE QUE O ACOMPANHA (“SOFTWARE”). ANTES DE CONTINUAR A INSTALAÇÃO, VOCÊ DEVE LER, RECONHECER E ACEITAR OS TERMOS E CONDIÇÕES DESTE ACORDO. SE NÃO ACEITAR OS TERMOS, NÃO CLIQUE EM “CONCORDO” OU BOTÃO EQUIVALENTE E NÃO INSTALE NEM UTILIZE O SOFTWARE.
+
+1. DEFINIÇÕES
+• “Aplicação Web” significa o sistema web (por exemplo, o GED / Gedocs) que se comunica com o Software instalado neste computador para solicitar digitalizações, receber imagens ou PDF e enviá-los à API indicada pelo usuário ou pela Aplicação Web.
+• “Computador do Usuário Final” significa o computador Windows no qual o GED Connector (Scanner) é instalado e executado.
+• “Licenciado” significa a pessoa ou entidade que celebra este Acordo. Quem celebra em nome de uma organização declara ter autoridade para vinculá-la.
+• “Software” significa o agente local GED Connector (Scanner), incluindo o executável, componentes de apoio, scripts de instalação e a interface local de digitalização.
+
+2. CONCESSÃO DE LICENÇA
+É concedida ao Licenciado uma licença limitada, não exclusiva e intransferível para instalar e utilizar o Software no Computador do Usuário Final, exclusivamente para fins internos e legítimos de digitalização de documentos, em conjunto com a Aplicação Web autorizada.
+
+O Software é licenciado, não vendido. Ele funciona como um serviço/agente local: o navegador ou a Aplicação Web solicita a digitalização; o Software aciona o scanner deste computador (WIA, TWAIN ou rede) e devolve as páginas para salvamento ou envio pela própria sessão do navegador.
+
+2.1 Instalação e uso
+Você pode instalar e usar o Software no número de computadores para o qual possui autorização. O Software é destinado a rodar na sessão do usuário logado (não como serviço de sessão 0), para que drivers TWAIN e a janela do scanner funcionem corretamente.
+
+2.2 Uso com a web
+O Software aceita chamadas locais (loopback) provenientes do navegador nesta máquina e, quando configurado, de origens web autorizadas (por exemplo, o front do Gedocs). O envio de arquivos (PDF ou imagens) para APIs remotas ocorre a partir do navegador, com o token ou credenciais que você informar — o agente local não substitui a autenticação da Aplicação Web.
+
+3. O QUE O SOFTWARE FAZ
+• Lista scanners disponíveis neste computador.
+• Digitaliza conforme as opções escolhidas (resolução, cor, ADF, frente e verso, remoção de página em branco, interface do driver, etc.).
+• Exibe as páginas digitalizadas na interface local.
+• Permite salvar ou enviar: um PDF único, um PDF por página, ou imagens separadas (PNG), com nomes editáveis.
+
+4. RESTRIÇÕES
+Exceto quando a lei aplicável permitir expressamente, você não pode:
+(a) alugar, emprestar, revender, sublicenciar ou distribuir o Software sem autorização;
+(b) modificar, adaptar ou criar obras derivadas do Software, salvo configuração pelas opções fornecidas;
+(c) fazer engenharia reversa, descompilação ou desmontagem, exceto na medida autorizada por lei;
+(d) usar o Software para desenvolver produto concorrente ao GED Connector / ecossistema Gedocs;
+(e) expor o agente local à internet pública ou a redes não confiáveis sem controles adequados;
+(f) contornar limitações técnicas, origens permitidas (CORS / SCANNER_ORIGINS) ou políticas de segurança da Aplicação Web.
+
+Você pode fazer uma cópia de segurança do Software apenas para fins de backup.
+
+5. DADOS E PRIVACIDADE
+As imagens digitalizadas permanecem neste computador e na sessão do navegador até que você as salve ou envie. O fornecedor do Software não recebe automaticamente o conteúdo das digitalizações por meio desta instalação. O tratamento de documentos após o envio à API da Aplicação Web regese pelas políticas dessa aplicação e da sua organização.
+
+6. PROPRIEDADE
+O fornecedor e/ou seus licenciadores mantêm todos os direitos, títulos e interesses sobre o Software e suas cópias. Você não adquire propriedade sobre o Software nem sobre marcas, patentes ou demais direitos de propriedade intelectual relacionados, exceto a licença de uso aqui descrita.
+
+7. GARANTIAS E ISENÇÃO DE RESPONSABILIDADE
+O SOFTWARE É FORNECIDO “NO ESTADO EM QUE SE ENCONTRA”, SEM GARANTIA DE QUALQUER TIPO, EXPRESSA OU IMPLÍCITA, INCLUINDO, ENTRE OUTRAS, GARANTIAS DE COMERCIALIZAÇÃO OU ADEQUAÇÃO A UM PROPÓSITO ESPECÍFICO. O USO É POR SUA CONTA E RISCO.
+
+EM NENHUMA HIPÓTESE O FORNECEDOR SERÁ RESPONSÁVEL POR DANOS INDIRETOS, INCIDENTAIS, ESPECIAIS OU CONSEQUENCIAIS DECORRENTES DO USO OU DA IMPOSSIBILIDADE DE USO DO SOFTWARE, INCLUINDO FALHAS DE SCANNER, DRIVER, REDE OU INTEGRAÇÃO WEB.
+
+8. INÍCIO AUTOMÁTICO E ATALHOS
+Por padrão, a instalação configura o Software para iniciar com o Windows (no logon do usuário) e cria atalho na Área de trabalho, a fim de manter o agente local disponível para a Aplicação Web, de forma semelhante a outros conectores de digitalização em desktop.
+
+9. RESCISÃO
+Em caso de descumprimento deste Acordo, a licença encerra-se automaticamente. Você deve deixar de usar o Software e removê-lo deste computador (Desinstalar GED Connector).
+
+10. LEI APLICÁVEL
+Este Acordo será interpretado de acordo com as leis da República Federativa do Brasil. Eventuais disputas deverão ser resolvidas no foro da comarca do Licenciado, quando pessoa física consumidora, ou no foro eleito pelas partes em contrato específico, quando aplicável.
+
+Ao clicar em “Eu aceito os termos do contrato de licença” e continuar a instalação, você declara ter lido e aceito este Acordo.

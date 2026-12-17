@@ -6,7 +6,7 @@ No Windows ele lista scanner por WIA, TWAIN e rede (eSCL), pelo NAPS2. O emulado
 
 ## Instalador (Setup.exe)
 
-Gera `dist\ScannerSetup.exe` (self-contained, sem precisar de .NET no PC de destino):
+Gera `dist\GEDConnectorSetup.exe` (self-contained, sem precisar de .NET no PC de destino):
 
 ```bat
 powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
@@ -14,7 +14,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 
 Requisito na máquina que **gera** o instalador: [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`).
 
-No PC de destino, rode o `ScannerSetup.exe`. Marque **Iniciar com o Windows** — sobe no logon, no mesmo espírito do Dynamic Web TWAIN Service, mas **na sessão do usuário** (TWAIN não funciona bem como serviço Session 0).
+No PC de destino, rode o `GEDConnectorSetup.exe`. São **3 telas** (Bem-vindo → Licença → Instalar). Atalho na Área de trabalho e início automático no logon já vêm **ativos por padrão** (sessão do usuário — TWAIN não funciona bem como serviço Session 0).
 
 ## Instalar via script (dev)
 
