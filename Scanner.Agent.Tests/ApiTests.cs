@@ -17,6 +17,14 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task Health_retorna_versao()
+    {
+        var json = await _client.GetFromJsonAsync<JsonElement>("/api/health", Json);
+        Assert.True(json.GetProperty("ok").GetBoolean());
+        Assert.Equal("1.0.0", json.GetProperty("version").GetString());
+    }
+
+    [Fact]
     public async Task Digitalizacao_devolve_pagina_e_pdf()
     {
         var list = await _client.GetFromJsonAsync<ScannerList>("/api/scanners", Json);

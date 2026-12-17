@@ -50,7 +50,8 @@ app.UseCors();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapGet("/api/health", () => Results.Ok(new { ok = true, fake }));
+var appVersion = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+app.MapGet("/api/health", () => Results.Ok(new { ok = true, fake, version = appVersion }));
 
 app.MapGet("/api/scanners", async (IScanner scanner, CancellationToken ct) =>
     Results.Ok(await scanner.ListAsync(ct)));
