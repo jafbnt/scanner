@@ -42,8 +42,8 @@ Write-Host "Compilando instalador com Inno Setup..."
 & $iscc "/DDistDir=""$appOut""" "/DOutDir=""$distOut""" $iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC falhou." }
 
-$setup = Join-Path $distOut "GedWebScannerSetup.exe"
-if (-not (Test-Path $setup)) { throw "GedWebScannerSetup.exe não foi gerado." }
+$setup = Join-Path $distOut "GedWebScanner.exe"
+if (-not (Test-Path $setup)) { throw "GedWebScanner.exe (instalador) não foi gerado." }
 
 $sizeMb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
 Write-Host ""

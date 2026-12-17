@@ -70,7 +70,8 @@ public sealed class Naps2Scanner : IScanner, IDisposable
             ExcludeBlankPages = command.ExcludeBlankPages,
         };
 
-        await ScanPipelinedAsync(options, onPage, ct).ConfigureAwait(false);
+        using (NativeUiFocus.Attach(options))
+            await ScanPipelinedAsync(options, onPage, ct).ConfigureAwait(false);
     }
 
     private async Task ScanPipelinedAsync(ScanOptions options, Func<byte[], Task> onPage, CancellationToken ct)
